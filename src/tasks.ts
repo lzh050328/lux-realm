@@ -31,6 +31,7 @@ export interface Task {
   id: string
   kind: Template
   title: string
+  draft: string
   limit: number
   progress: number
   phase: Phase
@@ -45,12 +46,26 @@ export const costs = [6, 18, 24, 8]
 export const amount = (cents: number) => '¥' + (cents / 100).toFixed(2)
 export const spent = (task: Task) => task.history.reduce((total, entry) => total + entry.cost, 0)
 
+/** 自定义任务以标点和换行拆分条目，每行保留原始目标。 */
+export function makeDraft(kind: Template, title: string) {
+  if (kind !== 'custom') return workflows[kind].result
+  const items = title.split(/[，,。；;\n]+/).map(text => text.trim()).filter(Boolean)
+  return (items.length ? items : [title]).map((text, index) => (index + 1) + '. ' + text).join('\n')
+}
+
+export function revise(task: Task, draft: string) {
+  if (!['approval','rejected'].includes(task.phase) || !draft.trim() || draft.length > 1200) return false
+  task.draft = draft.trim()
+  task.history.push({ at: Date.now(), detail: '已修订交付草稿', cost: 0 })
+  return true
+}
+
 export function createTask(kind: Template, title: string, limit: number): Task {
   if (!title.trim() || title.length > 180 || !Number.isSafeInteger(limit) || limit <= 0) {
     throw new RangeError('请检查任务内容和预算')
   }
   return {
-    id: crypto.randomUUID(), kind, title: title.trim(), limit, progress: 0, phase: 'ready',
+    id: crypto.randomUUID(), kind, title: title.trim(), draft: makeDraft(kind, title), limit, progress: 0, phase: 'ready',
     history: [{ at: Date.now(), detail: '已创建任务，拆分为四个步骤', cost: 0 }],
   }
 }

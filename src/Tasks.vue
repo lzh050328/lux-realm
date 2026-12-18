@@ -1,17 +1,24 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { advance, amount, costs, createTask, labels, spent, workflows, type Task, type Template } from './tasks.ts'
+import { computed, ref, watch } from 'vue'
+import { advance, amount, costs, createTask, labels, revise, spent, workflows, type Task, type Template } from './tasks.ts'
 import { useLocal } from './storage'
 
 const sample = createTask('report', workflows.report.prompt, 100)
 for (let i = 0; i < 3; i++) advance(sample, 'run')
-const { data: tasks, warning } = useLocal<Task[]>('lux.tasks.v1', [sample])
+const { data: tasks, warning } = useLocal<Task[]>('lux.tasks.v2', [sample])
 const selected = ref(tasks.value[0]?.id)
 const task = computed(() => tasks.value.find(item => item.id === selected.value))
-const kind = ref<Template>('report')
-const title = ref(workflows.report.prompt)
+const kind = ref<Template>('review')
+const title = ref(workflows.review.prompt)
 const budget = ref(100)
 const error = ref('')
+const editing = ref(false)
+const draft = ref('')
+watch(selected, () => { editing.value = false })
+
+function save() {
+  if (task.value && revise(task.value, draft.value)) editing.value = false
+}
 
 function choose(template: Template) {
   kind.value = template
@@ -48,7 +55,7 @@ function submit() {
             :aria-pressed="kind===key" @click="choose(key)">{{ template.name }}</button>
         </div>
         <label>任务目标
-          <textarea v-model="title" rows="4" maxlength="180" placeholder="输入任务目标，生成协作清单"></textarea>
+          <textarea v-model="title" rows="4" maxlength="180" placeholder="用逗号或换行分隔任务，生成协作清单"></textarea>
         </label>
         <label class="spread">执行预算
           <select v-model="budget" aria-label="执行预算">
@@ -87,15 +94,26 @@ function submit() {
           </ol>
           <div v-if="task.progress>=3" class="draft">
             <h3>{{ task.phase==='done'?'交付记录':'待审核草稿' }}</h3>
-            <p v-if="task.kind==='custom'">{{ task.title }}</p>
-            <p>{{ workflows[task.kind].result }}</p>
+            <div v-if="editing" class="stack">
+              <textarea v-model="draft" aria-label="交付草稿" maxlength="1200" rows="4"></textarea>
+              <div class="row">
+                <button class="primary" :disabled="!draft.trim()" @click="save">保存草稿</button>
+                <button class="secondary" @click="editing=false">取消</button>
+              </div>
+            </div>
+            <template v-else>
+              <p>{{ task.draft }}</p>
+              <button v-if="['approval','rejected'].includes(task.phase)" class="revise"
+                @click="draft=task.draft;editing=true">编辑草稿</button>
+            </template>
           </div>
           <div class="spread actions">
             <div>
               <strong>{{ amount(spent(task)) }}</strong> / {{ amount(task.limit) }}
               <p class="note">累计费用 / 预算</p>
             </div>
-            <button v-if="task.phase==='ready'" class="primary" @click="advance(task,'run')">执行下一步 →</button>
+            <small v-if="editing">保存后可继续审批</small>
+            <button v-else-if="task.phase==='ready'" class="primary" @click="advance(task,'run')">执行下一步 →</button>
             <div v-else-if="task.phase==='approval'" class="row">
               <button class="secondary" @click="advance(task,'reject')">驳回</button>
               <button class="primary" @click="advance(task,'approve')">批准并模拟发送</button>
@@ -104,7 +122,7 @@ function submit() {
             <button v-else-if="task.phase==='rejected'" class="secondary" @click="advance(task,'retry')">重新提交审批</button>
             <span v-else class="tag ok">已模拟发送</span>
           </div>
-          <small>按模板生成示例结果，不会发送真实消息或产生费用。</small>
+          <small>按模板和本地规则生成草稿，不会发送真实消息或产生费用。</small>
         </section>
         <section class="panel">
           <h3>执行记录</h3>
@@ -138,7 +156,8 @@ li:not(:last-child)::after { content: ''; position: absolute; top: 20px; left: c
 .current b { background: var(--blue); color: var(--surface); }
 .current span { color: var(--blue); font-weight: 600; }
 .draft { background: var(--canvas); border-radius: 10px; padding: 18px 22px; font-size: 14px; }
-.draft p { margin-top: 8px; color: var(--muted); line-height: 1.85; }
+.revise { margin-top: 12px; color: var(--blue); }
+.draft p { white-space: pre-wrap; margin-top: 8px; color: var(--muted); line-height: 1.85; }
 .actions strong { font-size: 24px; }
 .entry { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .entry:last-child { border: none; padding-bottom: 0; }
