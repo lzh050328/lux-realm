@@ -1,15 +1,414 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light" data-accent="aurora" style="scroll-padding-top: 80px">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="鹿境 LUX Realm 前端交互作品集。体验知序任务协作、天枢实时监控与云台订单管理。">
-    <link rel="icon" href="./mark.svg" type="image/svg+xml">
-    <title>鹿境 · LUX Realm</title>
-    <script type="module" crossorigin src="./assets/index-CZI9XjjW.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DkJXatKK.css">
+    <!-- 兼容已分享的三个应用直达链接。 -->
+    <script>
+      function openSharedApp() {
+        if (["#tasks", "#monitor", "#orders"].includes(location.hash)) {
+          location.replace("./apps.html" + location.hash)
+        }
+      }
+      openSharedApp()
+      window.addEventListener("hashchange", openSharedApp)
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>鹿境 · LUX Realm ｜ 3D 交互作品集</title>
+    <meta
+      name="description"
+      content="鹿境 · LUX Realm，探索 3D 架构星环、原版空间展台与知序、天枢、云台三个交互应用。"
+    />
+    <link rel="icon" href="./mark.svg" type="image/svg+xml" />
+    <script type="module" crossorigin src="./assets/index-Dq1x_vfG.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-BonPLR5H.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-nHwEVx1J.css">
   </head>
   <body>
-    <div id="app"></div>
+    <a class="skip-link" href="#stage">跳到交互展台</a>
+
+    <div class="ambient" aria-hidden="true">
+      <div class="ambient__orb ambient__orb--a"></div>
+      <div class="ambient__orb ambient__orb--b"></div>
+      <div class="ambient__grid"></div>
+    </div>
+
+    <header class="topbar">
+      <div class="topbar__inner">
+        <a href="#top" class="brand">
+          <span class="brand__gem" aria-hidden="true"></span>
+          <span class="brand__copy">
+            <span class="brand__name">鹿境 · LUX Realm</span>
+            <span class="brand__sub">Frontend &amp; AI Engineering</span>
+          </span>
+        </a>
+
+        <nav class="dock-nav" aria-label="主导航">
+          <a href="#stage" class="dock-nav__link">空间展台</a>
+          <a href="#projects" class="dock-nav__link">三栈矩阵</a>
+          <a href="#tokens" class="dock-nav__link">令牌引擎</a>
+          <a href="#engineering" class="dock-nav__link">工程护栏</a>
+          <a href="#run" class="dock-nav__link">快速启动</a>
+        </nav>
+
+        <div class="topbar__controls">
+          <div class="accent-pills" role="group" aria-label="实时切换设计令牌皮肤">
+            <button type="button" class="accent-pill is-active" data-set-skin="aurora" title="极光陶瓷白">极光白</button>
+            <button type="button" class="accent-pill" data-set-skin="obsidian" title="深空曜石">深空黑</button>
+            <button type="button" class="accent-pill" data-set-skin="forge" title="熔炉激光橙">激光橙</button>
+            <button type="button" class="accent-pill" data-set-skin="pulse" title="航天雷达青">雷达青</button>
+          </div>
+          <a
+            href="https://github.com/lzh050328/lux-realm"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="gh-btn"
+          >
+            GitHub ↗
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero with Interactive 3D Architecture Orbit -->
+      <section class="hero wrap">
+        <div class="hero__copy">
+          <div class="eyebrow">
+            <span class="eyebrow__dot" aria-hidden="true"></span>
+            <span>LUX REALM · 3D INTERACTION &amp; AI WORKBENCH</span>
+          </div>
+          <h1 class="hero__title">
+            不只是页面，<br />
+            <span class="hero__gradient">把硬核前端做成<span style="white-space: nowrap">空间体验。</span></span>
+          </h1>
+          <p class="hero__lead">
+            拖动星环，探索三个应用。用 <strong>知序</strong> 拆分任务、审批草稿和核对费用，
+            用 <strong>天枢</strong> 回放服务指标、定位延迟告警，在 <strong>云台</strong> 检索十万条订单、处理退款。
+            下方展台收录原版界面，并提供鹿境三个交互应用的入口。
+          </p>
+
+          <div class="hero__actions">
+            <a href="#stage" class="btn btn--primary">进入交互式空间展台</a>
+            <a href="#projects" class="btn btn--glass">浏览三栈技术拆解</a>
+          </div>
+
+          <dl class="hero__metrics">
+            <div class="metric">
+              <dt>主题外观</dt>
+              <dd class="mono">4 套</dd>
+            </div>
+            <div class="metric">
+              <dt>模拟订单</dt>
+              <dd class="mono">100k 行</dd>
+            </div>
+            <div class="metric">
+              <dt>指标回放</dt>
+              <dd class="mono">90 秒</dd>
+            </div>
+            <div class="metric">
+              <dt>交互应用</dt>
+              <dd class="mono">3 款</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero__stage-wrap">
+          <div class="orbit-card" id="orbit-card">
+            <canvas
+              id="orbit-canvas"
+              class="orbit-card__canvas"
+              aria-label="可拖拽旋转的三技术栈 3D 架构星环"
+            ></canvas>
+            <div class="orbit-card__hud">
+              <span class="hud-chip mono">
+                <span class="hud-chip__dot" aria-hidden="true"></span>
+                3D ARCHITECTURE ORBIT
+              </span>
+              <span class="hud-hint">拖拽 360° 旋转 · 下方切换应用</span>
+            </div>
+            <div class="orbit-card__dock" role="group" aria-label="聚焦 3D 星核">
+              <button type="button" class="orbit-btn is-active" data-focus-app="forge">
+                <span class="orbit-btn__dot" style="--c: #ff6b2c"></span>知序 · AI 协作
+              </button>
+              <button type="button" class="orbit-btn" data-focus-app="pulse">
+                <span class="orbit-btn__dot" style="--c: #00d2f0"></span>天枢 · 3D 指挥舱
+              </button>
+              <button type="button" class="orbit-btn" data-focus-app="ops">
+                <span class="orbit-btn__dot" style="--c: #10b981"></span>云台 · 运营管理
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Spatial Showcase Stage -->
+      <section id="stage" class="section wrap">
+        <header class="section__head">
+          <p class="section__eyebrow mono">01 // INTERACTIVE STAGE</p>
+          <h2 class="section__title">一屏漫游：实时切换三套作品实屏</h2>
+          <p class="section__desc">原版实屏来自 Frontend Showcase。选择应用与视图，点击图片可全屏放大。点击「打开知序」「打开天枢」或「打开云台」体验对应应用。</p>
+        </header>
+
+        <div class="stage-shell" id="spatial-stage">
+          <div class="stage-shell__rail" role="tablist" aria-label="切换展示项目">
+            <button type="button" class="stage-tab is-active" role="tab" aria-selected="true" data-stage-app="forge">
+              <span class="stage-tab__badge mono" style="--c: #ff6b2c">Nuxt 4 SSR</span>
+              <strong>知序 · AI 任务协作平台</strong>
+              <span>3D 管线星核 · Nitro SSE · 脉冲工作流</span>
+            </button>
+            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage-app="pulse">
+              <span class="stage-tab__badge mono" style="--c: #00d2f0">React 19 + TS7</span>
+              <strong>天枢 · 实时数据指挥舱</strong>
+              <span>WebGL 3D 拓扑球 · Web Worker · 4K 大屏</span>
+            </button>
+            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage-app="ops">
+              <span class="stage-tab__badge mono" style="--c: #10b981">Vue 3.5 SPA</span>
+              <strong>云台 · 运营管理中心</strong>
+              <span>10 万行虚拟表 · Schema 审批 · RBAC</span>
+            </button>
+          </div>
+
+          <div class="stage-viewport">
+            <div class="stage-viewport__bar">
+              <div class="stage-subtabs" id="stage-subtabs" role="group" aria-label="切换当前项目视图"></div>
+              <button type="button" class="zoom-btn" id="open-lightbox">全屏高清检视 ⤢</button>
+            </div>
+
+            <div class="stage-frame" id="stage-frame">
+              <img
+                id="stage-img"
+                src="./assets/agent-landing.png"
+                alt="知序 AI Agent 工作台 3D 落地页实屏"
+                width="1440"
+                height="900"
+              />
+            </div>
+
+            <div class="stage-caption">
+              <div>
+                <h3 id="stage-caption-title">知序 · 3D 交互管线与活沙箱落地页</h3>
+                <p id="stage-caption-desc">Three.js 3D 执行星核可拖拽旋转，首屏内置 3 套可实时点击切换的场景沙箱与 SSE 帧高亮联动。</p>
+              </div>
+              <a class="stage-cmd mono" id="stage-cmd" href="./apps.html#tasks">打开知序 ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3D Tilt Project Matrix -->
+      <section id="projects" class="section wrap">
+        <header class="section__head">
+          <p class="section__eyebrow mono">02 // ARCHITECTURE MATRIX</p>
+          <h2 class="section__title">原版项目 · 三大技术栈</h2>
+          <p class="section__desc">下列架构和实屏取自原作。鹿境的三个交互演示使用 Vue 3 和 TypeScript，点击卡片右上角即可打开。</p>
+        </header>
+
+        <div class="matrix-grid">
+          <article class="tilt-card" data-tilt style="--card-accent: #ff6b2c">
+            <div class="tilt-card__head">
+              <span class="pill-tag mono">PROJECT C · NUXT 4 SSR</span>
+              <a class="pill-port mono" href="./apps.html#tasks">打开知序 ↗</a>
+            </div>
+            <figure class="tilt-card__media" data-lightbox="./assets/agent-workflows.png" data-lightbox-title="知序 · 脉冲能量工作流画布">
+              <img src="./assets/agent-workflows.png" alt="知序 AI Agent 工作流画布实屏" loading="lazy" />
+              <span class="media-badge">点击放大</span>
+            </figure>
+            <h3>知序 · AI 任务协作平台</h3>
+            <p class="tilt-card__lead">面向 AI Agent 交付与评测的全链路前端：3D 执行核心 + Nitro BFF 流式对话 + 可运行分支画布。</p>
+            <ul class="check-list">
+              <li>Three.js 3D 管线星核 + 首屏 3 场景活交互沙箱</li>
+              <li>Nitro BFF 确定性 SSE 流式推送与工具调用轨迹展开</li>
+              <li>markdown-it + DOMPurify 双重消毒 + Shiki 双主题高亮</li>
+              <li>@xyflow/vue 脉冲能量流连线、条件分支与自动 fitView</li>
+            </ul>
+            <div class="chip-wrap">
+              <span>Nuxt 4</span><span>Three.js</span><span>Nitro SSE</span><span>@xyflow/vue</span><span>Shiki</span>
+            </div>
+          </article>
+
+          <article class="tilt-card" data-tilt style="--card-accent: #00d2f0">
+            <div class="tilt-card__head">
+              <span class="pill-tag mono">PROJECT B · REACT 19 + TS 7</span>
+              <a class="pill-port mono" href="./apps.html#monitor">打开天枢 ↗</a>
+            </div>
+            <figure class="tilt-card__media" data-lightbox="./assets/console-live.png" data-lightbox-title="天枢 · 3D 实时边缘拓扑指挥舱">
+              <img src="./assets/console-live.png" alt="天枢 实时数据指挥舱实屏" loading="lazy" />
+              <span class="media-badge">点击放大</span>
+            </figure>
+            <h3>天枢 · 实时数据指挥舱</h3>
+            <p class="tilt-card__lead">航天级高频遥测监控台：Web Worker 脱离主线程聚合 + 3D 实时脉冲拓扑地球 + 时间轴倒带回放。</p>
+            <ul class="check-list">
+              <li>Three.js 3D 边缘拓扑球体，点击区域节点联动全局筛选</li>
+              <li>160 evt/s Web Worker 事件流，主线程稳态 60fps 渲染</li>
+              <li>时间轴暂停回放 + 后台静默缓冲 + 一键跳回实时边缘</li>
+              <li>Container Query 无缝伸缩至 2560×1440 4K 监控大屏</li>
+            </ul>
+            <div class="chip-wrap">
+              <span>React 19</span><span>Three.js</span><span>Web Worker</span><span>motion</span><span>ECharts</span>
+            </div>
+          </article>
+
+          <article class="tilt-card" data-tilt style="--card-accent: #10b981">
+            <div class="tilt-card__head">
+              <span class="pill-tag mono">PROJECT A · VUE 3.5 SPA</span>
+              <a class="pill-port mono" href="./apps.html#orders">打开云台 ↗</a>
+            </div>
+            <figure class="tilt-card__media" data-lightbox="./assets/admin-dashboard.png" data-lightbox-title="云台 · 翠玉玻璃企业运营中后台">
+              <img src="./assets/admin-dashboard.png" alt="云台 运营中后台实屏" loading="lazy" />
+              <span class="media-badge">点击放大</span>
+            </figure>
+            <h3>云台 · 运营管理中心</h3>
+            <p class="tilt-card__lead">复杂企服中后台工程范本：十万行无卡顿表格、声明式动态表单、按钮级 RBAC 与全局 ⌘K 指令舱。</p>
+            <ul class="check-list">
+              <li>TanStack Table + Virtual 100,000 行跨虚拟集全选与键盘导航</li>
+              <li>JSON Schema 驱动审批表单：条件联动、分组与实时校验</li>
+              <li>按钮级 RBAC 权限矩阵：切角色即时变更可用态与提示</li>
+              <li>⌘K 全局命令面板、中英双语 i18n 与 MSW 离线沙箱</li>
+            </ul>
+            <div class="chip-wrap">
+              <span>Vue 3.5</span><span>Pinia</span><span>TanStack Virtual</span><span>Reka UI</span><span>vue-i18n</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Live Design Token & Shared Architecture -->
+      <section id="tokens" class="section wrap">
+        <header class="section__head">
+          <p class="section__eyebrow mono">03 // LIVE DESIGN SYSTEM</p>
+          <h2 class="section__title">原版设计系统 · DTCG 2025.10</h2>
+          <p class="section__desc">下方介绍原版设计令牌的三个层级。点击色卡即可切换展台主题，浏览器将记住你的选择。</p>
+        </header>
+
+        <div class="token-panel">
+          <div class="token-layers">
+            <div class="layer-card">
+              <span class="layer-card__num mono">L1</span>
+              <h3>Primitives · 基础原子</h3>
+              <p>色阶、间距、圆角、字阶与动效缓动曲线，严格按 W3C DTCG 2025.10 格式声明。</p>
+            </div>
+            <div class="layer-card">
+              <span class="layer-card__num mono">L2</span>
+              <h3>Semantic · 语义映射</h3>
+              <p>暗/亮双主题与各应用专属主色映射，Style Dictionary 5 一次编译输出 CSS + TS 类型。</p>
+            </div>
+            <div class="layer-card">
+              <span class="layer-card__num mono">L3</span>
+              <h3>Components · 19 无障碍原语</h3>
+              <p>@showcase/ui-vue 基于 Reka UI 封装，全套 Storybook 11 文档 + axe-core 零违规验证。</p>
+            </div>
+          </div>
+
+          <div class="token-live">
+            <p class="token-live__label mono">LIVE TOKEN PLAYGROUND · 点击切换展台主题</p>
+            <div class="swatch-row">
+              <button type="button" class="swatch-btn" data-set-skin="aurora">
+                <span class="swatch-dot" style="background: linear-gradient(135deg, #2563eb, #06b6d4)"></span>
+                <span><strong>极光陶瓷白</strong><small>明快画廊 · 高对比</small></span>
+              </button>
+              <button type="button" class="swatch-btn" data-set-skin="obsidian">
+                <span class="swatch-dot" style="background: linear-gradient(135deg, #38bdf8, #818cf8)"></span>
+                <span><strong>深空曜石黑</strong><small>夜航玻璃 · 霓虹边</small></span>
+              </button>
+              <button type="button" class="swatch-btn" data-set-skin="forge">
+                <span class="swatch-dot" style="background: linear-gradient(135deg, #ff6b2c, #ffb454)"></span>
+                <span><strong>熔炉激光橙</strong><small>知序 AI 主视觉</small></span>
+              </button>
+              <button type="button" class="swatch-btn" data-set-skin="pulse">
+                <span class="swatch-dot" style="background: linear-gradient(135deg, #00e5ff, #10b981)"></span>
+                <span><strong>航天雷达青</strong><small>天枢 3D 指挥舱</small></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Engineering Guardrails -->
+      <section id="engineering" class="section wrap">
+        <header class="section__head">
+          <p class="section__eyebrow mono">04 // ENGINEERING DISCIPLINE</p>
+          <h2 class="section__title">原版工程实践</h2>
+        </header>
+
+        <div class="guard-grid">
+          <article class="guard-card">
+            <span class="guard-card__k mono">WEBGL + FALLBACK</span>
+            <h3>3D 双引擎零黑屏</h3>
+            <p>Three.js WebGL 优先渲染 60fps 3D 交互场景，软件环境或无头 CI 自动无缝降级高精 3D 投影 Canvas2D。</p>
+          </article>
+          <article class="guard-card">
+            <span class="guard-card__k mono">TS 6 / TS 7 SPLIT</span>
+            <h3>双版本 TypeScript 分治</h3>
+            <p>React 19 应用率先尝鲜 TypeScript 7 (tsgo)，Vue/Nuxt 生态稳定运行在 TypeScript 6，附完整 ADR 架构决策记录。</p>
+          </article>
+          <article class="guard-card">
+            <span class="guard-card__k mono">A11Y + PLAYWRIGHT</span>
+            <h3>自动化端到端门禁</h3>
+            <p>Vitest 单元测试 + Playwright 跨视口 E2E（含 2560×1440 大屏断言）+ axe-core 无障碍扫描与 oxlint 极速校验。</p>
+          </article>
+          <article class="guard-card">
+            <span class="guard-card__k mono">ZERO-SECRET DEMO</span>
+            <h3>确定性离线演示</h3>
+            <p>MSW 与确定性 Mock SSE 引擎驱动全部数据流，零外部密钥依赖，克隆即跑，同时支持通过环境变量一键切真实 LLM。</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Run Commands -->
+      <section id="run" class="section wrap">
+        <header class="section__head">
+          <p class="section__eyebrow mono">05 // QUICK LAUNCH</p>
+          <h2 class="section__title">克隆即跑 · 一键复制命令</h2>
+        </header>
+
+        <div class="cmd-grid">
+          <div class="cmd-card">
+            <span class="cmd-card__label">安装依赖 · Node.js 24+</span>
+            <pre class="mono"><code>npm ci</code></pre>
+            <button type="button" class="copy-btn" data-copy="npm ci">复制</button>
+          </div>
+          <div class="cmd-card">
+            <span class="cmd-card__label">启动鹿境 · 本地开发</span>
+            <pre class="mono"><code>npm run dev</code></pre>
+            <button type="button" class="copy-btn" data-copy="npm run dev">复制</button>
+          </div>
+          <div class="cmd-card">
+            <span class="cmd-card__label">运行单元测试</span>
+            <pre class="mono"><code>npm test</code></pre>
+            <button type="button" class="copy-btn" data-copy="npm test">复制</button>
+          </div>
+          <div class="cmd-card">
+            <span class="cmd-card__label">检查类型并构建静态站点</span>
+            <pre class="mono"><code>npm run build</code></pre>
+            <button type="button" class="copy-btn" data-copy="npm run build">复制</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer wrap">
+      <div class="footer__left">
+        <strong>鹿境 · LUX Realm · Frontend Showcase</strong>
+        <span>展台来源：<a href="https://github.com/qlheric/frontend-showcase" target="_blank" rel="noopener noreferrer">Lihang Qin · Frontend Showcase</a></span>
+      </div>
+      <div class="footer__right mono">
+        <a href="https://github.com/lzh050328/lux-realm" target="_blank" rel="noopener noreferrer">github.com/lzh050328/lux-realm</a>
+      </div>
+    </footer>
+
+    <!-- Fullscreen Lightbox Modal -->
+    <dialog class="lightbox" id="lightbox" aria-label="实屏高清放大检视">
+      <div class="lightbox__inner">
+        <header class="lightbox__head">
+          <strong id="lightbox-title">预览</strong>
+          <button type="button" class="lightbox__close" id="close-lightbox" aria-label="关闭放大视图">✕ ESC</button>
+        </header>
+        <div class="lightbox__body">
+          <img id="lightbox-img" src="" alt="" />
+        </div>
+      </div>
+    </dialog>
+
   </body>
 </html>
