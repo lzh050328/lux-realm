@@ -39,9 +39,9 @@ onUnmounted(() => window.removeEventListener('hashchange', navigate))
 <template>
   <header class="masthead">
     <div class="wrap top">
-      <a class="logo" href="#home"><img src="/mark.svg" alt="" width="36" height="36">鹿境</a>
+      <a class="logo" href="./"><img src="/mark.svg" alt="" width="36" height="36">鹿境</a>
       <nav aria-label="应用导航">
-        <a v-for="(item, key) in pages" :key="key" :href="'#' + key"
+        <a v-for="(item, key) in pages" :key="key" :href="key === 'home' ? './' : '#' + key"
           :aria-current="key === route ? 'page' : undefined">{{ item.name }}</a>
       </nav>
       <div class="row">
@@ -57,7 +57,7 @@ onUnmounted(() => window.removeEventListener('hashchange', navigate))
   <main :key="route" class="enter" :class="{ workspace: route !== 'home' }">
     <div v-if="route !== 'home'" class="wrap title-row">
       <div>
-        <a class="back" href="#home">‹ 返回作品集</a>
+        <a class="back" href="./">‹ 返回作品集</a>
         <h1>{{ pages[route].name }} <span>{{ pages[route].category }}</span></h1>
       </div>
       <span class="tag">模拟数据 · 本地演示</span>

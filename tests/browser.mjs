@@ -20,14 +20,18 @@ async function visit(width) {
     if (response.status() >= 400) errors.push(response.url())
   })
   await page.goto(address)
-  await page.locator('.deer').evaluate(image => image.decode())
+  await page.locator('#stage-img').evaluate(image => image.decode())
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector('#orbit-canvas')
+    return canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some(value=>value!==0)
+  })
   return page
 }
 
 async function screenshot(page, name) {
-  if (!capture) return
+  if (!capture || (process.argv.includes('--home-only') && name !== 'home')) return
   await mkdir('docs', { recursive: true })
-  await page.screenshot({ path: 'docs/' + name + '.png', fullPage: true })
+  await page.screenshot({ path: 'docs/' + name + '.png', fullPage: name !== 'home' })
 }
 
 async function desktop() {
@@ -35,12 +39,38 @@ async function desktop() {
   const button = name => page.getByRole('button', { name, exact: true })
   const go = name => page.getByRole('navigation').getByRole('link', { name }).click()
   const links = await page.locator('a[target="_blank"]').evaluateAll(items => items.map(item => item.href))
-  assert.deepEqual(links, Array(2).fill('https://github.com/lzh050328/lux-realm'))
+  assert.equal(links.filter(link => link === 'https://github.com/lzh050328/lux-realm').length, 2)
+  assert.ok(links.includes('https://github.com/qlheric/frontend-showcase'))
   await screenshot(page, 'home')
+  const canvas = page.locator('#orbit-canvas')
+  const bounds = await canvas.boundingBox()
+  const before = await canvas.evaluate(item=>item.toDataURL())
+  await page.mouse.move(bounds.x+100, bounds.y+100)
+  await page.mouse.down()
+  await page.mouse.move(bounds.x+180, bounds.y+160, {steps:5})
+  await page.mouse.up()
+  await page.waitForFunction(original=>document.querySelector('#orbit-canvas').toDataURL() !== original,before)
+  for (const skin of ['forge','pulse','obsidian','aurora']) {
+    await page.locator('.accent-pill[data-set-skin='+skin+']').click()
+    assert.equal(await page.locator('html').getAttribute('data-accent'),skin)
+  }
+  for (const [app,route,views] of [['pulse','monitor',2],['ops','orders',1],['forge','tasks',3]]) {
+    await page.locator('[data-focus-app='+app+']').click()
+    assert.equal(await page.locator('#stage-cmd').getAttribute('href'),'./apps.html#'+route)
+    assert.equal(await page.locator('.subtab').count(),views)
+    for (let index=0; index<views; index++) {
+      await page.locator('.subtab').nth(index).click()
+      await page.locator('#stage-img').evaluate(image=>image.decode())
+    }
+  }
+  await page.locator('#open-lightbox').click()
+  await page.locator('#lightbox[open]').waitFor()
+  await page.keyboard.press('Escape')
+  await page.locator('#stage-cmd').click()
+  console.log('通过：星环拖动、四套主题、六张实屏、灯箱和应用入口')
   await button('切换深色').click()
   await page.reload()
   await button('切换浅色').click()
-  await page.locator('.card.tasks').click()
   await button('驳回').waitFor()
   await screenshot(page, 'tasks')
   await button('驳回').click()
@@ -106,8 +136,9 @@ async function desktop() {
 
 async function layouts(width) {
   const page = await visit(width)
-  for (const [name, selector] of [['作品集','.collection'],['知序','#execution'],['天枢','.boards'],['云台','tbody']]) {
-    await page.getByRole('navigation').getByRole('link', {name}).click()
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width)
+  for (const [name, selector] of [['tasks','#execution'],['monitor','.boards'],['orders','tbody']]) {
+    await page.goto(address + '#' + name)
     await page.locator(selector).waitFor()
     const actual = await page.evaluate(() => document.documentElement.scrollWidth)
     assert.equal(actual,width, name + ' 水平溢出')

@@ -2,19 +2,19 @@
 
 # 鹿境 · LUX Realm
 
-**Vue 3 · TypeScript · Vite**
+**Canvas 2D · Vue 3 · TypeScript · Vite**
 
-任务审批、实时监控与订单管理，三个可以动手操作的前端应用。
+[在线体验 3D 星环展台](https://lzh050328.github.io/lux-realm/) · [知序](https://lzh050328.github.io/lux-realm/apps.html#tasks) · [天枢](https://lzh050328.github.io/lux-realm/apps.html#monitor) · [云台](https://lzh050328.github.io/lux-realm/apps.html#orders)
 
 [应用预览](#应用预览) · [本地运行](#本地运行) · [交互示例](#交互示例) · [测试与构建](#测试与构建)
 
 </div>
 
-[![鹿境首页，展示玻璃鹿主视觉和三个应用入口](docs/home.png)](docs/home.png)
+[![鹿境首页，展示 3D 架构星环和交互展台](docs/home.png)](docs/home.png)
 
 ## 应用预览
 
-点击截图查看原图。三个应用共用导航和深浅色外观，可通过浏览器前进、后退或刷新直接回到对应页面。
+拖动首页的星环可以旋转视角，选择下方的应用按钮可切换展台。首页保留原版的六张实屏、技术说明和四套主题。点击展台的「打开知序」「打开天枢」或「打开云台」进入鹿境的交互演示。下表展示三个可操作的应用，点击截图查看原图。
 
 | 知序 · AI 任务协作平台 | 天枢 · 实时数据指挥舱 | 云台 · 运营管理中心 |
 | :--- | :--- | :--- |
@@ -104,4 +104,6 @@ npm run test:browser -- --capture
 
 ## 设计来源
 
-作品集和三个应用的功能选题参考了 [Frontend Showcase](https://github.com/qlheric/frontend-showcase)。本仓库独立实现页面、业务逻辑和测试。玻璃鹿主视觉由 AI 生成，截图来自本项目的生产预览。
+首页直接复用了 Lihang Qin 的 [Frontend Showcase 原版展台](https://github.com/qlheric/frontend-showcase/tree/9d903b717db65b2d21a57684bd07584efa20af67/portfolio) 中的 HTML、样式表、交互脚本和六张应用截图。鹿境调整了项目名称、链接、说明和本地运行命令，并修复了减少动态效果时的画布重绘。
+
+展台中的原版截图与技术说明保留了原项目的界面和技术栈。通过 [应用入口](apps.html) 打开的三个 Vue 应用是鹿境独立实现的前端演示，使用模拟数据。README 中的四张图来自鹿境的生产预览。
