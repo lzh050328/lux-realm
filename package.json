@@ -3,16 +3,20 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24.0.0" },
-  "scripts": {
-    "dev": "vite --host 127.0.0.1 --port 4180 --strictPort",
-    "check": "vue-tsc --noEmit",
-    "test": "node --test tests/*.test.mjs",
-    "build": "npm run check && vite build",
-    "preview": "vite preview --host 127.0.0.1 --port 4181 --strictPort",
-    "test:browser": "node tests/browser.mjs"
+  "engines": {
+    "node": ">=24.0.0"
   },
-  "dependencies": { "vue": "^3.5.47" },
+  "scripts": {
+    "dev": "pnpm --dir showcase run build:packages && pnpm --dir showcase run preview:realm",
+    "check": "pnpm --dir showcase run typecheck",
+    "test": "pnpm --dir showcase run test",
+    "build": "node scripts/build-pages.mjs",
+    "preview": "vite preview --host 127.0.0.1 --port 4191 --outDir release/pages --base /lux-realm/ --strictPort",
+    "test:browser": "node scripts/verify-pages.mjs"
+  },
+  "dependencies": {
+    "vue": "^3.5.47"
+  },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.0",
     "playwright-core": "^1.60.0",
