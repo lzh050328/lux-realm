@@ -1,109 +1,82 @@
-<div align="center">
-
 # 鹿境 · LUX Realm
 
-**Canvas 2D · Vue 3 · TypeScript · Vite**
+[在线作品集](https://lzh050328.github.io/lux-realm/) · [知序](https://lzh050328.github.io/lux-realm/agent/) · [天枢](https://lzh050328.github.io/lux-realm/monitor/) · [云台](https://lzh050328.github.io/lux-realm/admin/)
 
-[在线体验 3D 星环展台](https://lzh050328.github.io/lux-realm/) · [知序](https://lzh050328.github.io/lux-realm/apps.html#tasks) · [天枢](https://lzh050328.github.io/lux-realm/apps.html#monitor) · [云台](https://lzh050328.github.io/lux-realm/apps.html#orders)
+玻璃鹿首页、实屏切换与三款交互应用。当前版本恢复了新建仓库前已调整名称和浅色风格的整套项目。
 
-[应用预览](#应用预览) · [本地运行](#本地运行) · [交互示例](#交互示例) · [测试与构建](#测试与构建)
-
-</div>
-
-[![鹿境首页，展示 3D 架构星环和交互展台](docs/home.png)](docs/home.png)
-
-## 应用预览
-
-拖动首页的星环可以旋转视角，选择下方的应用按钮可切换展台。首页保留原版的六张实屏、技术说明和四套主题。点击展台的「打开知序」「打开天枢」或「打开云台」进入鹿境的交互演示。下表展示三个可操作的应用，点击截图查看原图。
+![鹿境玻璃鹿首页](docs/home.png)
 
 | 知序 · AI 任务协作平台 | 天枢 · 实时数据指挥舱 | 云台 · 运营管理中心 |
-| :--- | :--- | :--- |
-| [![知序的任务步骤、审批草稿和费用记录](docs/tasks.png)](docs/tasks.png) | [![天枢的服务指标、趋势曲线和时间轴](docs/monitor.png)](docs/monitor.png) | [![云台的订单统计、筛选条件和订单列表](docs/orders.png)](docs/orders.png) |
-| 拆分任务，审批前修订草稿，追踪每一步的费用。 | 切换五个服务，定位延迟告警，回放最近 90 秒。 | 在十万条订单中检索，切换角色处理退款。 |
-| [任务界面](src/Tasks.vue) · [审批规则](src/tasks.ts) | [监控界面](src/Monitor.vue) · [采样算法](src/telemetry.ts) | [订单界面](src/Orders.vue) · [角色权限](src/orders.ts) |
+| --- | --- | --- |
+| [![知序对话工作台](docs/tasks.png)](docs/tasks.png) | [![天枢实时数据大屏](docs/monitor.png)](docs/monitor.png) | [![云台仪表盘](docs/orders.png)](docs/orders.png) |
+| Nuxt 4、Vue 3、Pinia、Vue Flow、Three.js | React 19、Web Worker、ECharts、Three.js | Vue 3、Pinia、TanStack、ECharts、MSW |
+| 流式回答、工具记录、代码高亮、会话保存、七节点工作流 | 实时事件、3D 拓扑、服务筛选、时间回放、主题与密度切换 | 仪表盘、十万行虚拟订单表、审批表单、角色权限与中英切换 |
 
-> **演示范围**　应用在浏览器内使用模拟数据，无需 API 密钥。知序按模板和标点规则生成清单，未接入大模型或飞书。云台的角色切换用于演示前端权限，未接入服务端鉴权或支付系统。所有发送、计费和退款均为模拟操作。
+首页可切换应用和子视图，点击截图全屏查看。点击「打开知序」「打开天枢」「打开云台」进入对应应用。默认使用浅色外观，也可切换深色。
 
 ## 本地运行
 
-准备 Node.js 24 或更高版本和 npm，在终端中执行以下命令。
+需要 Node.js 24+、npm 和 pnpm 11.22.0。
 
 ```sh
 git clone https://github.com/lzh050328/lux-realm.git
 cd lux-realm
 npm ci
+pnpm --dir showcase install --frozen-lockfile
 npm run dev
 ```
 
-服务启动后，打开 [鹿境首页](http://127.0.0.1:4180/) 或直接进入 [知序](http://127.0.0.1:4180/#tasks)、[天枢](http://127.0.0.1:4180/#monitor)、[云台](http://127.0.0.1:4180/#orders)。这些地址仅在本机服务运行时可用。
+本地开发使用四个服务，首页会打开相应开发端口。
 
-任务、订单变更和外观偏好保存在当前浏览器的本地存储中。建议使用示例数据，避免录入敏感信息。
+| 服务 | 本地地址 |
+| --- | --- |
+| 鹿境首页 | http://127.0.0.1:4170/ |
+| 知序 | http://127.0.0.1:3000/ |
+| 天枢 | http://127.0.0.1:5174/ |
+| 云台 | http://127.0.0.1:5173/ |
 
-## 交互示例
+## 体验路径
 
-### 知序 · 审批被驳回后，费用如何变化？
+- **知序**进入对话页，选择一个示例或输入工作流问题。生成后展开工具记录查看参数和结果。可停止生成、重新生成并刷新恢复会话。在工作流页运行示例，观察通过和复核分支的状态，也可调整阈值。
+- **天枢**在 3D 拓扑或服务筛选中选择范围，观察图表和事件表联动。暂停数据流，拖动时间轴回放，再恢复实时。窄屏下可滚动查看筛选项。
+- **云台**查看仪表盘，进入订单页体验十万行虚拟滚动、排序、列筛选和详情。进入审批页查看动态表单，切换角色和语言，比较操作权限。
 
-1. 打开示例经营周报，前三步已完成，累计费用为 **0.48 元**。
-2. 点击「驳回」，编辑并保存草稿，再点击「重新提交审批」。此时仍为 **0.48 元**。
-3. 点击「批准并模拟发送」，最后一步增加 0.08 元，累计 **0.56 元**。刷新页面可查看已保存的交付记录。
+## 项目结构
 
-费用按整数分累计。审批和重提不会重复执行已完成的步骤。还可以用 0.30 元预算创建自定义任务，观察预算不足时如何暂停、追加预算和继续执行。
+当前页面与三个应用的源码位于 `showcase/`，发布入口为 `scripts/build-pages.mjs`。
 
-[查看任务状态机](src/tasks.ts) · [查看计费与审批测试](tests/tasks.test.mjs)
+| 路径 | 用途 |
+| --- | --- |
+| [showcase/portfolio](showcase/portfolio) | 玻璃鹿首页、实屏预览、主题与灯箱 |
+| [showcase/apps/agent-nuxt](showcase/apps/agent-nuxt) | 知序工作台与模拟对话服务 |
+| [showcase/apps/console-react](showcase/apps/console-react) | 天枢数据大屏与 Worker |
+| [showcase/apps/admin-vue](showcase/apps/admin-vue) | 云台运营后台、表格和表单 |
+| [showcase/packages](showcase/packages) | 共享设计变量和无障碍组件 |
+| [scripts/verify-pages.mjs](scripts/verify-pages.mjs) | 静态发布版本的浏览器交互检查 |
 
-### 天枢 · 从一条告警定位延迟峰值
-
-1. 选择「库存中心」，点击下方告警的「定位采样点」。
-2. 页面进入回放模式，曲线切换到响应延迟。拖动时间轴，比较告警前后各服务的延迟。
-3. 点击「返回实时」，恢复每秒更新。
-
-采样值由服务编号和时间共同决定。相同服务在同一秒的数值可以复现，便于核对图表、状态列表和告警记录。延迟达到 250 毫秒时触发告警。
-
-[查看采样与折线计算](src/telemetry.ts) · [查看回放一致性测试](tests/monitor.test.mjs)
-
-### 云台 · 一笔退款需要哪些角色？
-
-1. 以「运营」身份搜索订单 `LX8600000`，打开详情并申请退款。
-2. 切换到「访客」查看同一笔订单，确认只能查看记录。
-3. 切换到「审核员」，在详情中同意退款或驳回申请。核对列表状态、净成交金额和操作记录。
-
-应用在内存中生成十万条订单，先筛选和汇总，再按每页十条渲染。浏览器只持久化订单变更记录。提交操作时会再次校验角色与订单状态，防止重复退款。
-
-[查看订单筛选和审批规则](src/orders.ts) · [查看角色与退款测试](tests/orders.test.mjs)
-
-## 测试与构建
+## 检查与构建
 
 ```sh
 npm test
+npm run check
 npm run build
 npm run test:browser
 ```
 
-| 命令 | 用途 |
-| --- | --- |
-| `npm test` | 使用 Node.js 内置测试运行器检查任务状态、费用、采样、筛选与退款规则。 |
-| `npm run check` | 使用 `vue-tsc` 单独检查 TypeScript 和 Vue 模板类型。 |
-| `npm run build` | 先检查类型，再由 Vite 将静态文件生成到 `release/`。 |
-| `npm run test:browser` | 对构建产物执行 [Playwright 浏览器测试](tests/browser.mjs)，验证关键操作及 320、390、768、1024 像素宽度下的布局。 |
-| `npm run preview` | 手动预览构建产物，默认地址为 [本机 4181 端口](http://127.0.0.1:4181/)。 |
-
-浏览器测试需要本机安装 Chrome，也可以将环境变量 `BROWSER_CHANNEL` 设为 `msedge` 使用 Edge。测试会自行启动并关闭预览服务，请保持 4181 端口空闲。
-
-<details>
-<summary>更新截图与发布静态站点</summary>
-
-构建后运行以下命令，浏览器测试会将四张截图写入 `docs/`。
+构建产物生成到 `release/pages/`。执行 `npm run preview` 后，可在 http://127.0.0.1:4191/lux-realm/ 查看生产版本。浏览器检查使用本机 Chrome，会自动启动并关闭独立的 4192 端口。加上 `-- --capture` 可更新本页截图。
 
 ```sh
 npm run test:browser -- --capture
 ```
 
-将最新构建的 `release/` 目录内容上传到静态托管服务即可发布。[Vite 配置](vite.config.ts) 使用相对资源路径，[页面导航](src/site.ts) 使用哈希路由，支持子目录部署。
+## GitHub Pages 运行方式
 
-</details>
+Pages 发布纯静态文件。知序在此模式中使用浏览器内的流式适配器，直接复用原服务端的模拟回答计划和 SSE 编码，保留原来的对话界面、工具记录和逐步输出。云台和天枢使用原项目的 MSW 模拟数据、Worker 和前端逻辑。
 
-## 设计来源
+本地开发仍可运行知序的 Nuxt 服务端接口。未配置真实大模型、飞书或支付服务。所有对话、执行结果与业务数据均为演示，请使用示例内容。
 
-首页直接复用了 Lihang Qin 的 [Frontend Showcase 原版展台](https://github.com/qlheric/frontend-showcase/tree/9d903b717db65b2d21a57684bd07584efa20af67/portfolio) 中的 HTML、样式表、交互脚本和六张应用截图。鹿境调整了项目名称、链接、说明和本地运行命令，并修复了减少动态效果时的画布重绘。
+## 来源说明
 
-展台中的原版截图与技术说明保留了原项目的界面和技术栈。通过 [应用入口](apps.html) 打开的三个 Vue 应用是鹿境独立实现的前端演示，使用模拟数据。README 中的四张图来自鹿境的生产预览。
+本仓库的首页与三个应用直接复用自 [Lihang Qin / Frontend Showcase](https://github.com/qlheric/frontend-showcase)，保留项目来源。当前界面基于新建本仓库前保存的版本，包含鹿境、知序、天枢、云台的名称与浅色风格调整。玻璃鹿主视觉由 AI 生成，README 截图来自当前静态生产预览。
+
+本次适配涉及静态站点子路径、后台哈希路由、Service Worker 地址、知序浏览器流式模拟和必要的类型检查修复。原组件布局和主要交互沿用保存的代码。
